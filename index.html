@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Library Shelving Calculator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f3f4f6;
+      margin: 0;
+      padding: 0;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 2rem auto;
+      background: white;
+      padding: 1.75rem 2rem 2.25rem;
+      border-radius: 0.9rem;
+      box-shadow: 0 16px 35px rgba(0, 0, 0, 0.06);
+    }
+
+    h1 {
+      font-size: 1.7rem;
+      margin-bottom: 0.35rem;
+    }
+
+    p.subtitle {
+      margin-top: 0;
+      color: #6b7280;
+      font-size: 0.95rem;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 0.25rem;
+      margin-top: 1.25rem;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .tab-button {
+      padding: 0.5rem 1rem;
+      border: 1px solid transparent;
+      border-bottom: none;
+      background: transparent;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #6b7280;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      border-radius: 0.75rem 0.75rem 0 0;
+    }
+
+    .tab-button.active {
+      color: #111827;
+      background: #ffffff;
+      border-color: #e5e7eb;
+      border-bottom-color: #ffffff;
+    }
+
+    .tab-badge {
+      font-size: 0.68rem;
+      padding: 0.1rem 0.45rem;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    .tab-content {
+      margin-top: 1.4rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem 1.6rem;
+      margin-top: 1.1rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+      color: #374151;
+    }
+
+    select,
+    input[type="number"] {
+      width: 100%;
+      padding: 0.55rem 0.6rem;
+      border-radius: 0.5rem;
+      border: 1px solid #d1d5db;
+      font-size: 0.95rem;
+      box-sizing: border-box;
+      background-color: white;
+    }
+
+    select:focus,
+    input[type="number"]:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 1px #3b82f6;
+    }
+
+    .hint {
+      margin-top: 0.18rem;
+      font-size: 0.78rem;
+      color: #6b7280;
+    }
+
+    .btn-row {
+      margin-top: 1.7rem;
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 0.65rem 1.5rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: #2563eb;
+      color: white;
+      transition: background 0.15s ease;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    button.secondary {
+      background: transparent;
+      color: #374151;
+      border: 1px solid #d1d5db;
+    }
+
+    button.secondary:hover {
+      background: #f3f4f6;
+    }
+
+    .result {
+      margin-top: 1.8rem;
+      padding: 1.2rem 1.4rem;
+      border-radius: 0.85rem;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      display: none;
+    }
+
+    .result h2 {
+      margin-top: 0;
+      font-size: 1.15rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .result p {
+      margin: 0.2rem 0;
+      font-size: 0.95rem;
+    }
+
+    .result strong {
+      font-weight: 700;
+    }
+
+    .note {
+      margin-top: 0.9rem;
+      font-size: 0.8rem;
+      color: #6b7280;
+    }
+
+    .error {
+      margin-top: 0.9rem;
+      color: #b91c1c;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .section-title {
+      margin-top: 0.4rem;
+      margin-bottom: 0.35rem;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #4b5563;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      padding: 0.12rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      background: #e5e7eb;
+      color: #4b5563;
+    }
+
+    .muted {
+      font-size: 0.85rem;
+      color: #6b7280;
+    }
+
+    .status-ok {
+      color: #15803d;
+      font-weight: 600;
+    }
+
+    .status-warn {
+      color: #b45309;
+      font-weight: 600;
+    }
+
+    .status-bad {
+      color: #b91c1c;
+      font-weight: 600;
+    }
+
+    #units-section {
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px dashed #e5e7eb;
+      display: none;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .shelf-card {
+      border-radius: 0.9rem;
+      border: 1px solid #e5e7eb;
+      padding: 1rem 1.1rem;
+      background: #f9fafb;
+    }
+
+    .shelf-card h3 {
+      margin-top: 0;
+      margin-bottom: 0.3rem;
+      font-size: 1rem;
+    }
+
+    .shelf-card p {
+      margin: 0.25rem 0;
+      font-size: 0.9rem;
+      color: #4b5563;
+    }
+
+    .shelf-card ul {
+      margin: 0.4rem 0 0;
+      padding-left: 1.1rem;
+      font-size: 0.85rem;
+      color: #4b5563;
+    }
+
+    .shelf-card li {
+      margin: 0.15rem 0;
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        margin: 1rem;
+        padding: 1.25rem 1.2rem 1.6rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Library Shelving Calculator</h1>
+    <p class="subtitle">
+      Estimate the linear feet, total shelves, and shelving units needed for a collection.
+      Currently configured for <strong>elementary</strong> and <strong>secondary</strong> collections.
+    </p>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-button active" data-tab="calculator-tab">
+        Calculator
+        <span class="tab-badge">Elementary & Secondary</span>
+      </button>
+      <button class="tab-button" data-tab="standards-tab">
+        Standards
+        <span class="tab-badge">Adjust defaults</span>
+      </button>
+      <button class="tab-button" data-tab="shelves-tab">
+        Shelf types
+        <span class="tab-badge">Dimensions</span>
+      </button>
+    </div>
+
+    <!-- Calculator tab -->
+    <div id="calculator-tab" class="tab-content">
+      <form id="calculator-form">
+        <div class="section-title">
+          Campus level
+        </div>
+        <div class="grid">
+          <div>
+            <label for="level">School level</label>
+            <select id="level">
+              <option value="elementary">Elementary</option>
+              <option value="secondary">Secondary (MS / HS)</option>
+            </select>
+            <p class="hint">Different levels use different density assumptions by default.</p>
+          </div>
+        </div>
+
+        <div class="section-title">
+          Collection & capacity
+        </div>
+        <div class="grid">
+          <div>
+            <label for="totalVolumes">Total collection size (volumes)</label>
+            <input type="number" id="totalVolumes" min="1" step="1" required />
+            <p class="hint">Anticipated total volumes for the opening collection.</p>
+          </div>
+
+          <div>
+            <label for="utilizationPct">Target shelf utilization (%)</label>
+            <input type="number" id="utilizationPct" min="1" max="99" step="1" />
+            <p class="hint">
+              Current standard: <span id="hint-utilization-standard"></span>% of total shelving filled on opening.
+            </p>
+          </div>
+        </div>
+
+        <div class="section-title">
+          Collection mix & density
+        </div>
+
+        <!-- Elementary density block -->
+        <div id="elementary-density-section" class="grid">
+          <div>
+            <label for="pctPictureNF">% of collection that is Picture / Nonfiction</label>
+            <input type="number" id="pctPictureNF" min="0" max="100" step="1" />
+            <p class="hint">
+              Standard: <span id="hint-pctPNF-standard">60%</span> Picture/NF
+              (<span id="hint-pctCH-standard">40%</span> Chapter).
+            </p>
+          </div>
+
+          <div>
+            <label for="booksPerFootPNF">Picture / Nonfiction density (books per linear foot)</label>
+            <input type="number" id="booksPerFootPNF" min="1" step="1" />
+            <p class="hint">
+              Standard: <span id="hint-densityPNF-standard">23</span> books/ft.
+            </p>
+          </div>
+
+          <div>
+            <label for="booksPerFootCH">Chapter book density (books per linear foot)</label>
+            <input type="number" id="booksPerFootCH" min="1" step="1" />
+            <p class="hint">
+              Standard: <span id="hint-densityCH-standard">12</span> books/ft.
+            </p>
+          </div>
+        </div>
+
+        <!-- Secondary density block -->
+        <div id="secondary-density-section" class="grid hidden">
+          <div>
+            <label for="booksPerFootSecondary">Books per linear foot</label>
+            <input type="number" id="booksPerFootSecondary" min="1" step="1" />
+            <p class="hint">
+              Standard: <span id="hint-density-secondary-standard">12</span> books/ft (1" per book).
+            </p>
+          </div>
+        </div>
+
+        <div class="section-title">
+          Shelf details
+        </div>
+        <div class="grid">
+          <div>
+            <label for="shelfLengthInches">Shelf length (inches)</label>
+            <input type="number" id="shelfLengthInches" min="1" step="0.1" />
+            <p class="hint">
+              Standard: <span id="hint-shelfLength-standard">36</span> in per shelf.
+            </p>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="submit">Calculate shelving</button>
+          <button type="button" class="secondary" id="reset-btn">Reset to current standards</button>
+        </div>
+
+        <div id="error" class="error"></div>
+
+        <div id="result" class="result">
+          <h2>Recommended shelving for this collection</h2>
+          <p>
+            <strong>Total linear feet needed:</strong>
+            <span id="out-feet"></span> ft
+          </p>
+          <p>
+            <strong>Total shelves needed:</strong>
+            <span id="out-shelves"></span>
+          </p>
+          <p class="note">
+            Values are rounded up to the nearest whole foot and full shelf
+            to ensure capacity for your target utilization and collection mix.
+          </p>
+          <p class="note" id="out-summary"></p>
+        </div>
+      </form>
+
+      <!-- Shelving units planning -->
+      <div id="units-section">
+        <div class="section-title">
+          Shelving units planning
+        </div>
+        <p class="muted" id="units-intro">
+          Use the required linear feet above, then mix wall and rolling units to fit your specific space.
+        </p>
+
+        <div class="grid">
+          <div>
+            <label for="rollingUnits">Number of rolling shelves</label>
+            <input type="number" id="rollingUnits" min="0" step="1" disabled />
+            <p class="hint">
+              Each two-sided rolling unit has 3 usable shelves per side (6 shelves total).
+            </p>
+          </div>
+
+          <div>
+            <label for="wallUnits">Number of wall shelves</label>
+            <input type="number" id="wallUnits" min="0" step="1" disabled />
+            <p class="hint">
+              Each wall unit has 4 usable student shelves (top shelf is decorative/storage only).
+            </p>
+          </div>
+        </div>
+
+        <p class="hint" id="units-capacity-hint"></p>
+
+        <div class="result" id="units-result">
+          <h2>Shelving units capacity</h2>
+          <p>
+            <strong>Linear feet from selected units:</strong>
+            <span id="units-feet"></span> ft
+          </p>
+          <p>
+            <strong>Compared to required:</strong>
+            <span id="units-diff"></span>
+          </p>
+          <p class="note" id="units-status"></p>
+        </div>
+
+        <div id="units-error" class="error"></div>
+      </div>
+    </div>
+
+    <!-- Standards tab -->
+    <div id="standards-tab" class="tab-content hidden">
+      <h2 class="section-title">
+        Standard values
+        <span class="badge">Session-level only</span>
+      </h2>
+      <p class="muted">
+        Adjust these to match your district standards. They will be used as defaults and shown as “standard” hints
+        in the calculator. Changes here affect this session only.
+      </p>
+
+      <form id="standards-form">
+        <div class="section-title">
+          Elementary standards
+        </div>
+        <div class="grid">
+          <div>
+            <label for="std-utilizationPct-elem">Target shelf utilization (%)</label>
+            <input type="number" id="std-utilizationPct-elem" min="1" max="99" step="1" />
+          </div>
+
+          <div>
+            <label for="std-pctPictureNF">Percent Picture / Nonfiction</label>
+            <input type="number" id="std-pctPictureNF" min="0" max="100" step="1" />
+            <p class="hint">Chapter % will be 100 minus this value.</p>
+          </div>
+
+          <div>
+            <label for="std-booksPerFootPNF">Picture / NF density (books per foot)</label>
+            <input type="number" id="std-booksPerFootPNF" min="1" step="1" />
+          </div>
+
+          <div>
+            <label for="std-booksPerFootCH">Chapter density (books per foot)</label>
+            <input type="number" id="std-booksPerFootCH" min="1" step="1" />
+          </div>
+
+          <div>
+            <label for="std-shelfLengthInches-elem">Shelf length (inches)</label>
+            <input type="number" id="std-shelfLengthInches-elem" min="1" step="0.1" />
+          </div>
+        </div>
+
+        <div class="section-title">
+          Secondary standards
+        </div>
+        <div class="grid">
+          <div>
+            <label for="std-utilizationPct-sec">Target shelf utilization (%)</label>
+            <input type="number" id="std-utilizationPct-sec" min="1" max="99" step="1" />
+          </div>
+
+          <div>
+            <label for="std-booksPerFootSecondary">Books per foot</label>
+            <input type="number" id="std-booksPerFootSecondary" min="1" step="1" />
+          </div>
+
+          <div>
+            <label for="std-shelfLengthInches-sec">Shelf length (inches)</label>
+            <input type="number" id="std-shelfLengthInches-sec" min="1" step="0.1" />
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="submit">Save standards</button>
+          <button type="button" class="secondary" id="standards-reset">Reset to original defaults</button>
+        </div>
+
+        <div id="standards-message" class="note hidden"></div>
+      </form>
+    </div>
+
+    <!-- Shelf types tab -->
+    <div id="shelves-tab" class="tab-content hidden">
+      <h2 class="section-title">
+        Shelf types & dimensions
+      </h2>
+      <p class="muted">
+        These descriptions document the standard shelving units used in calculations. Linear feet planning uses the
+        usable student shelves only; decorative or hard-to-reach storage space is not counted toward capacity.
+      </p>
+
+      <div class="grid">
+        <div class="shelf-card">
+          <h3>Two-Sided Rolling Shelf</h3>
+          <p>
+            Mobile double-sided shelving unit, designed for flexible layouts and student browsing from both sides.
+          </p>
+          <ul>
+            <li>Approximate overall height: <strong>60"</strong> plus caster height.</li>
+            <li><strong>2 sides</strong>, each with <strong>3 height-adjustable shelves</strong> (6 usable shelves total).</li>
+            <li>Shelf depth: <strong>10"</strong>.</li>
+            <li>Linear feet in this calculator are based on <strong>6 usable shelves</strong> at the selected shelf length.</li>
+          </ul>
+        </div>
+
+        <div class="shelf-card">
+          <h3>One-Sided Wall Shelf</h3>
+          <p>
+            Fixed wall-mounted shelving unit, providing maximum capacity along walls with additional high storage.
+          </p>
+          <ul>
+            <li>Total height: <strong>72"</strong>.</li>
+            <li><strong>4 student-access shelves</strong>, each <strong>12"</strong> deep.</li>
+            <li>Additional top shelf (<strong>12"</strong> deep) intended for storage and display, not regular student use.</li>
+            <li>Linear feet in this calculator are based on the <strong>4 usable student shelves</strong>; the top shelf is excluded.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Original baseline defaults for levels (for reset) ---
+    const BASE_LEVEL_DEFAULTS = {
+      elementary: {
+        utilizationPct: 70,
+        pctPictureNF: 60,
+        booksPerFootPNF: 23,
+        booksPerFootCH: 12,
+        shelfLengthInches: 36, // 3 ft
+      },
+      secondary: {
+        utilizationPct: 70,
+        booksPerFoot: 12,      // 1" per book
+        shelfLengthInches: 36, // 3 ft
+      },
+    };
+
+    // Mutable standards used by the app (can be changed via Standards tab)
+    const levelDefaults = JSON.parse(JSON.stringify(BASE_LEVEL_DEFAULTS));
+
+    // --- Shelving unit standards ---
+    const ROLLING_SHELVES_PER_SIDE = 3;
+    const ROLLING_SIDES = 2; // double-sided
+    const WALL_SHELVES = 4;  // usable student shelves
+
+    // Tabs
+    const tabButtons = document.querySelectorAll(".tab-button");
+    const calculatorTab = document.getElementById("calculator-tab");
+    const standardsTab = document.getElementById("standards-tab");
+    const shelvesTab = document.getElementById("shelves-tab");
+
+    function switchTab(tabId) {
+      calculatorTab.classList.add("hidden");
+      standardsTab.classList.add("hidden");
+      shelvesTab.classList.add("hidden");
+
+      if (tabId === "calculator-tab") {
+        calculatorTab.classList.remove("hidden");
+      } else if (tabId === "standards-tab") {
+        standardsTab.classList.remove("hidden");
+        populateStandardsForm();
+      } else if (tabId === "shelves-tab") {
+        shelvesTab.classList.remove("hidden");
+      }
+
+      tabButtons.forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabId);
+      });
+    }
+
+    tabButtons.forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    // Calculator DOM
+    const form = document.getElementById("calculator-form");
+    const levelSelect = document.getElementById("level");
+
+    const totalVolumesInput = document.getElementById("totalVolumes");
+    const utilizationPctInput = document.getElementById("utilizationPct");
+    const pctPictureNFInput = document.getElementById("pctPictureNF");
+    const booksPerFootPNFInput = document.getElementById("booksPerFootPNF");
+    const booksPerFootCHInput = document.getElementById("booksPerFootCH");
+    const booksPerFootSecondaryInput = document.getElementById("booksPerFootSecondary");
+    const shelfLengthInchesInput = document.getElementById("shelfLengthInches");
+
+    const elemDensitySection = document.getElementById("elementary-density-section");
+    const secondaryDensitySection = document.getElementById("secondary-density-section");
+
+    const errorBox = document.getElementById("error");
+    const resultBox = document.getElementById("result");
+    const outFeet = document.getElementById("out-feet");
+    const outShelves = document.getElementById("out-shelves");
+    const outSummary = document.getElementById("out-summary");
+
+    const hintUtilizationStandard = document.getElementById("hint-utilization-standard");
+    const hintPctPNFStandard = document.getElementById("hint-pctPNF-standard");
+    const hintPctCHStandard = document.getElementById("hint-pctCH-standard");
+    const hintDensityPNFStandard = document.getElementById("hint-densityPNF-standard");
+    const hintDensityCHStandard = document.getElementById("hint-densityCH-standard");
+    const hintDensitySecondaryStandard = document.getElementById("hint-density-secondary-standard");
+    const hintShelfLengthStandard = document.getElementById("hint-shelfLength-standard");
+
+    // Units section
+    const unitsSection = document.getElementById("units-section");
+    const rollingUnitsInput = document.getElementById("rollingUnits");
+    const wallUnitsInput = document.getElementById("wallUnits");
+    const unitsResultBox = document.getElementById("units-result");
+    const unitsFeet = document.getElementById("units-feet");
+    const unitsDiff = document.getElementById("units-diff");
+    const unitsStatus = document.getElementById("units-status");
+    const unitsError = document.getElementById("units-error");
+    const unitsCapacityHint = document.getElementById("units-capacity-hint");
+
+    let lastCalculation = null;
+
+    function refreshStandardHintsForLevel(level) {
+      const d = levelDefaults[level];
+      hintUtilizationStandard.textContent = d.utilizationPct.toString();
+      hintShelfLengthStandard.textContent = d.shelfLengthInches.toString();
+
+      if (level === "elementary") {
+        hintPctPNFStandard.textContent = d.pctPictureNF.toString() + "%";
+        hintPctCHStandard.textContent = (100 - d.pctPictureNF).toString() + "%";
+        hintDensityPNFStandard.textContent = d.booksPerFootPNF.toString();
+        hintDensityCHStandard.textContent = d.booksPerFootCH.toString();
+      } else {
+        hintDensitySecondaryStandard.textContent = d.booksPerFoot.toString();
+      }
+    }
+
+    function applyDefaultsForLevel(level) {
+      const d = levelDefaults[level];
+
+      utilizationPctInput.value = d.utilizationPct;
+
+      if (level === "elementary") {
+        pctPictureNFInput.value = d.pctPictureNF;
+        booksPerFootPNFInput.value = d.booksPerFootPNF;
+        booksPerFootCHInput.value = d.booksPerFootCH;
+      } else {
+        booksPerFootSecondaryInput.value = d.booksPerFoot;
+        pctPictureNFInput.value = "";
+        booksPerFootPNFInput.value = "";
+        booksPerFootCHInput.value = "";
+      }
+
+      shelfLengthInchesInput.value = d.shelfLengthInches;
+    }
+
+    function resetToCurrentStandards() {
+      const level = levelSelect.value;
+      applyDefaultsForLevel(level);
+      totalVolumesInput.value = "";
+      errorBox.style.display = "none";
+      resultBox.style.display = "none";
+
+      lastCalculation = null;
+      unitsSection.style.display = "none";
+      rollingUnitsInput.value = "";
+      wallUnitsInput.value = "";
+      rollingUnitsInput.disabled = true;
+      wallUnitsInput.disabled = true;
+      unitsResultBox.style.display = "none";
+      unitsError.style.display = "none";
+      unitsCapacityHint.textContent = "";
+    }
+
+    function parsePositiveNumber(inputEl) {
+      const value = parseFloat(inputEl.value);
+      return isNaN(value) ? null : value;
+    }
+
+    function calculateElementaryShelving(params) {
+      const {
+        totalVolumes,
+        utilizationPct,
+        pctPictureNF,
+        booksPerFootPNF,
+        booksPerFootCH,
+        shelfLengthInches,
+      } = params;
+
+      const T = totalVolumes;
+      const u = utilizationPct / 100;
+      const rPNF = pctPictureNF / 100;
+      const rCH = 1 - rPNF;
+      const shelfLengthFeet = shelfLengthInches / 12;
+
+      if (T <= 0) {
+        throw new Error("Total collection size must be greater than zero.");
+      }
+      if (u <= 0 || u >= 1) {
+        throw new Error("Target shelf utilization must be between 1% and 99%.");
+      }
+      if (rPNF < 0 || rPNF > 1) {
+        throw new Error("Picture/Nonfiction percentage must be between 0 and 100.");
+      }
+      if (booksPerFootPNF <= 0 || booksPerFootCH <= 0) {
+        throw new Error("Density values (books per foot) must be greater than zero.");
+      }
+      if (shelfLengthFeet <= 0) {
+        throw new Error("Shelf length must be greater than zero.");
+      }
+
+      const capacityVolumes = T / u;
+      const volPNF = capacityVolumes * rPNF;
+      const volCH = capacityVolumes * rCH;
+
+      const feetPNF = volPNF / booksPerFootPNF;
+      const feetCH = volCH / booksPerFootCH;
+
+      const totalFeetRaw = feetPNF + feetCH;
+      const totalFeet = Math.ceil(totalFeetRaw);
+
+      const shelvesRaw = totalFeet / shelfLengthFeet;
+      const totalShelves = Math.ceil(shelvesRaw);
+
+      return {
+        totalFeet,
+        totalShelves,
+        capacityVolumes,
+        shelfLengthFeet,
+        shelfLengthInches,
+        mixSummary: `${pctPictureNF.toFixed(0)}% Picture/Nonfiction / ${(100 - pctPictureNF).toFixed(0)}% Chapter`,
+      };
+    }
+
+    function calculateSecondaryShelving(params) {
+      const {
+        totalVolumes,
+        utilizationPct,
+        booksPerFoot,
+        shelfLengthInches,
+      } = params;
+
+      const T = totalVolumes;
+      const u = utilizationPct / 100;
+      const shelfLengthFeet = shelfLengthInches / 12;
+
+      if (T <= 0) {
+        throw new Error("Total collection size must be greater than zero.");
+      }
+      if (u <= 0 || u >= 1) {
+        throw new Error("Target shelf utilization must be between 1% and 99%.");
+      }
+      if (booksPerFoot <= 0) {
+        throw new Error("Density (books per foot) must be greater than zero.");
+      }
+      if (shelfLengthFeet <= 0) {
+        throw new Error("Shelf length must be greater than zero.");
+      }
+
+      const capacityVolumes = T / u;
+      const totalFeetRaw = capacityVolumes / booksPerFoot;
+      const totalFeet = Math.ceil(totalFeetRaw);
+
+      const shelvesRaw = totalFeet / shelfLengthFeet;
+      const totalShelves = Math.ceil(shelvesRaw);
+
+      return {
+        totalFeet,
+        totalShelves,
+        capacityVolumes,
+        shelfLengthFeet,
+        shelfLengthInches,
+        mixSummary: `Single density of ${booksPerFoot.toFixed(0)} books per linear foot`,
+      };
+    }
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      errorBox.style.display = "none";
+      resultBox.style.display = "none";
+
+      const level = levelSelect.value;
+      const totalVolumes = parsePositiveNumber(totalVolumesInput);
+      const utilizationPct = parsePositiveNumber(utilizationPctInput);
+      const shelfLengthInches = parsePositiveNumber(shelfLengthInchesInput);
+
+      try {
+        if (
+          totalVolumes === null ||
+          utilizationPct === null ||
+          shelfLengthInches === null
+        ) {
+          throw new Error("Please fill in all required fields with valid numbers.");
+        }
+
+        let result;
+        if (level === "elementary") {
+          const pctPictureNF = parsePositiveNumber(pctPictureNFInput);
+          const booksPerFootPNF = parsePositiveNumber(booksPerFootPNFInput);
+          const booksPerFootCH = parsePositiveNumber(booksPerFootCHInput);
+
+          if (
+            pctPictureNF === null ||
+            booksPerFootPNF === null ||
+            booksPerFootCH === null
+          ) {
+            throw new Error("Please fill in all density and mix fields for elementary.");
+          }
+
+          result = calculateElementaryShelving({
+            totalVolumes,
+            utilizationPct,
+            pctPictureNF,
+            booksPerFootPNF,
+            booksPerFootCH,
+            shelfLengthInches,
+          });
+        } else {
+          const booksPerFoot = parsePositiveNumber(booksPerFootSecondaryInput);
+          if (booksPerFoot === null) {
+            throw new Error("Please fill in the books-per-foot field for secondary.");
+          }
+          result = calculateSecondaryShelving({
+            totalVolumes,
+            utilizationPct,
+            booksPerFoot,
+            shelfLengthInches,
+          });
+        }
+
+        outFeet.textContent = result.totalFeet.toLocaleString();
+        outShelves.textContent = result.totalShelves.toLocaleString();
+
+        outSummary.textContent =
+          `${result.mixSummary}. Shelving is sized for approximately ` +
+          `${Math.round(result.capacityVolumes).toLocaleString()} total volumes at full capacity.`;
+
+        resultBox.style.display = "block";
+
+        // Save for units planning
+        lastCalculation = result;
+
+        // Enable and show units section
+        rollingUnitsInput.disabled = false;
+        wallUnitsInput.disabled = false;
+        unitsSection.style.display = "block";
+        unitsError.style.display = "none";
+        unitsResultBox.style.display = "none";
+
+        const L_in = result.shelfLengthInches;
+        const L_ft = result.shelfLengthFeet;
+        const feetPerRolling = ROLLING_SHELVES_PER_SIDE * ROLLING_SIDES * L_ft;
+        const feetPerWall = WALL_SHELVES * L_ft;
+
+        unitsCapacityHint.textContent =
+          `With a shelf length of ${L_in.toFixed(1).replace(/\.0$/, "")} in (${L_ft.toFixed(2).replace(/\.00$/, "")} ft): ` +
+          `each two-sided rolling unit provides about ${feetPerRolling.toFixed(1).replace(/\.0$/, "")} ft ` +
+          `and each wall unit provides about ${feetPerWall.toFixed(1).replace(/\.0$/, "")} ft of usable student shelving.`;
+
+      } catch (err) {
+        errorBox.textContent = err.message || "Something went wrong. Please check your inputs.";
+        errorBox.style.display = "block";
+      }
+    });
+
+    function updateUnitsPlanning() {
+      unitsError.style.display = "none";
+      unitsResultBox.style.display = "none";
+
+      if (!lastCalculation) {
+        unitsError.textContent = "Run the shelving calculation above before planning units.";
+        unitsError.style.display = "block";
+        return;
+      }
+
+      const rollingCountRaw = parsePositiveNumber(rollingUnitsInput);
+      const wallCountRaw = parsePositiveNumber(wallUnitsInput);
+
+      const rollingCount = rollingCountRaw === null ? 0 : rollingCountRaw;
+      const wallCount = wallCountRaw === null ? 0 : wallCountRaw;
+
+      if (rollingCount < 0 || wallCount < 0) {
+        unitsError.textContent = "Number of units cannot be negative.";
+        unitsError.style.display = "block";
+        return;
+      }
+
+      const requiredFeet = lastCalculation.totalFeet;
+      const L_ft = lastCalculation.shelfLengthFeet;
+
+      const feetPerRolling = ROLLING_SHELVES_PER_SIDE * ROLLING_SIDES * L_ft;
+      const feetPerWall = WALL_SHELVES * L_ft;
+
+      const providedFeet = rollingCount * feetPerRolling + wallCount * feetPerWall;
+
+      unitsFeet.textContent = providedFeet.toFixed(1).replace(/\.0$/, "");
+      const diff = providedFeet - requiredFeet;
+      const absDiff = Math.abs(diff);
+      const pctDiff = requiredFeet > 0 ? (absDiff / requiredFeet) * 100 : 0;
+
+      let diffText;
+      let statusText;
+      let statusClass;
+
+      if (pctDiff < 1) {
+        diffText =
+          `${absDiff.toFixed(1).replace(/\.0$/, "")} ft ` +
+          `${diff >= 0 ? "more" : "less"} than the required ${requiredFeet.toLocaleString()} ft ` +
+          `(~${pctDiff.toFixed(2)}% difference).`;
+        statusText = "This mix is effectively at your target; the difference is negligible.";
+        statusClass = "status-ok";
+      } else if (pctDiff < 5) {
+        diffText =
+          `${absDiff.toFixed(1).replace(/\.0$/, "")} ft ` +
+          `${diff >= 0 ? "more" : "less"} than the required ${requiredFeet.toLocaleString()} ft ` +
+          `(~${pctDiff.toFixed(1)}% difference).`;
+        statusText = diff > 0
+          ? "You have a small buffer of extra shelving. Likely fine, especially if you want room for growth or displays."
+          : "This is a modest undershoot. Consider adding a bit more shelving if you expect growth.";
+        statusClass = "status-warn";
+      } else {
+        diffText =
+          `${absDiff.toFixed(1).replace(/\.0$/, "")} ft ` +
+          `${diff >= 0 ? "more" : "less"} than the required ${requiredFeet.toLocaleString()} ft ` +
+          `(~${pctDiff.toFixed(1)}% difference).`;
+        statusText = diff > 0
+          ? "This is a significant overshoot. You may want to reduce units or adjust your mix."
+          : "This is a significant undershoot. You probably need additional shelving.";
+        statusClass = "status-bad";
+      }
+
+      unitsDiff.textContent = diffText;
+      unitsStatus.textContent = statusText;
+      unitsStatus.className = "note " + statusClass;
+
+      unitsResultBox.style.display = "block";
+    }
+
+    document.getElementById("reset-btn").addEventListener("click", resetToCurrentStandards);
+    rollingUnitsInput.addEventListener("input", updateUnitsPlanning);
+    wallUnitsInput.addEventListener("input", updateUnitsPlanning);
+
+    // --- Standards tab logic ---
+    const standardsForm = document.getElementById("standards-form");
+    const stdUtilizationElem = document.getElementById("std-utilizationPct-elem");
+    const stdPctPNF = document.getElementById("std-pctPictureNF");
+    const stdBooksPNF = document.getElementById("std-booksPerFootPNF");
+    const stdBooksCH = document.getElementById("std-booksPerFootCH");
+    const stdShelfLenElem = document.getElementById("std-shelfLengthInches-elem");
+
+    const stdUtilizationSec = document.getElementById("std-utilizationPct-sec");
+    const stdBooksSec = document.getElementById("std-booksPerFootSecondary");
+    const stdShelfLenSec = document.getElementById("std-shelfLengthInches-sec");
+
+    const standardsResetBtn = document.getElementById("standards-reset");
+    const standardsMessage = document.getElementById("standards-message");
+
+    function populateStandardsForm() {
+      const e = levelDefaults.elementary;
+      const s = levelDefaults.secondary;
+
+      stdUtilizationElem.value = e.utilizationPct;
+      stdPctPNF.value = e.pctPictureNF;
+      stdBooksPNF.value = e.booksPerFootPNF;
+      stdBooksCH.value = e.booksPerFootCH;
+      stdShelfLenElem.value = e.shelfLengthInches;
+
+      stdUtilizationSec.value = s.utilizationPct;
+      stdBooksSec.value = s.booksPerFoot;
+      stdShelfLenSec.value = s.shelfLengthInches;
+
+      standardsMessage.classList.add("hidden");
+    }
+
+    standardsForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const utilElem = parseFloat(stdUtilizationElem.value);
+      const pctPNF = parseFloat(stdPctPNF.value);
+      const densPNF = parseFloat(stdBooksPNF.value);
+      const densCH = parseFloat(stdBooksCH.value);
+      const shelfElem = parseFloat(stdShelfLenElem.value);
+
+      const utilSec = parseFloat(stdUtilizationSec.value);
+      const densSec = parseFloat(stdBooksSec.value);
+      const shelfSec = parseFloat(stdShelfLenSec.value);
+
+      if (
+        isNaN(utilElem) || utilElem <= 0 || utilElem >= 100 ||
+        isNaN(pctPNF) || pctPNF < 0 || pctPNF > 100 ||
+        isNaN(densPNF) || densPNF <= 0 ||
+        isNaN(densCH) || densCH <= 0 ||
+        isNaN(shelfElem) || shelfElem <= 0 ||
+        isNaN(utilSec) || utilSec <= 0 || utilSec >= 100 ||
+        isNaN(densSec) || densSec <= 0 ||
+        isNaN(shelfSec) || shelfSec <= 0
+      ) {
+        standardsMessage.textContent = "Please enter valid, positive values. Utilization must be between 1 and 99.";
+        standardsMessage.className = "note";
+        standardsMessage.classList.remove("hidden");
+        return;
+      }
+
+      levelDefaults.elementary = {
+        utilizationPct: utilElem,
+        pctPictureNF: pctPNF,
+        booksPerFootPNF: densPNF,
+        booksPerFootCH: densCH,
+        shelfLengthInches: shelfElem,
+      };
+
+      levelDefaults.secondary = {
+        utilizationPct: utilSec,
+        booksPerFoot: densSec,
+        shelfLengthInches: shelfSec,
+      };
+
+      const currentLevel = levelSelect.value;
+      refreshStandardHintsForLevel(currentLevel);
+      resetToCurrentStandards();
+
+      standardsMessage.textContent = "Standards updated. Calculator defaults and hints now reflect these values.";
+      standardsMessage.className = "note status-ok";
+      standardsMessage.classList.remove("hidden");
+    });
+
+    standardsResetBtn.addEventListener("click", function () {
+      levelDefaults.elementary = { ...BASE_LEVEL_DEFAULTS.elementary };
+      levelDefaults.secondary = { ...BASE_LEVEL_DEFAULTS.secondary };
+
+      const currentLevel = levelSelect.value;
+      refreshStandardHintsForLevel(currentLevel);
+      resetToCurrentStandards();
+      populateStandardsForm();
+
+      standardsMessage.textContent = "Standards reset to original default values.";
+      standardsMessage.className = "note";
+      standardsMessage.classList.remove("hidden");
+    });
+
+    // Handle level change
+    levelSelect.addEventListener("change", () => {
+      const level = levelSelect.value;
+      if (level === "elementary") {
+        elemDensitySection.classList.remove("hidden");
+        secondaryDensitySection.classList.add("hidden");
+      } else {
+        elemDensitySection.classList.add("hidden");
+        secondaryDensitySection.classList.remove("hidden");
+      }
+      refreshStandardHintsForLevel(level);
+      resetToCurrentStandards();
+    });
+
+    // Initialize on first load
+    (function init() {
+      const initialLevel = levelSelect.value;
+      elemDensitySection.classList.remove("hidden");
+      secondaryDensitySection.classList.add("hidden");
+      refreshStandardHintsForLevel(initialLevel);
+      applyDefaultsForLevel(initialLevel);
+    })();
+  </script>
+</body>
+</html>
